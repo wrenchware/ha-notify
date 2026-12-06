@@ -89,6 +89,7 @@ data:
 - The PC must be awake, the app running, and Home Assistant reachable. Missed notifications are not queued.
 - Supports titles, text, [buttons, links, and tags](#buttons-links-and-tags). Images are not supported yet.
 - Notifications appear as **Home Assistant** in Windows. Check Windows notification settings and Do Not Disturb if banners do not appear.
+- Notifications that arrive while the PC is locked, the screen is off, or nobody has used the mouse or keyboard for 5 minutes go to Notification Center without a banner.
 - Connection details are encrypted for your Windows account and stored in `%LOCALAPPDATA%\HaNotify\connection.dat`. Use HTTPS for remote connections.
 - Changing the server or device name creates a new HA registration. Remove unused devices from the Mobile App integration.
 

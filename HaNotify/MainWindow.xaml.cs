@@ -14,6 +14,7 @@ public sealed partial class MainWindow : Window
     private readonly bool preview;
     private Forms.NotifyIcon? tray;
     private System.Drawing.Icon? trayIcon;
+    private UserPresence? presence;
     private Settings? saved;
     private CancellationTokenSource? cancellation;
     private Task? listener;
@@ -57,6 +58,7 @@ public sealed partial class MainWindow : Window
         tray.ContextMenuStrip.Items.Add("Open HA Notify", null, (_, _) => Ui(Restore));
         tray.ContextMenuStrip.Items.Add("Exit", null, (_, _) => Ui(() => { exiting = true; Close(); }));
         tray.DoubleClick += (_, _) => Ui(Restore);
+        presence = new UserPresence();
         ApplyTheme();
         try
         {
@@ -82,6 +84,7 @@ public sealed partial class MainWindow : Window
             cancellation?.Cancel();
             tray?.Dispose();
             trayIcon?.Dispose();
+            presence?.Dispose();
             AppNotificationManager.Default.NotificationInvoked -= OnNotificationInvoked;
             if (notificationsRegistered) AppNotificationManager.Default.Unregister();
         };

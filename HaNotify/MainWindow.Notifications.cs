@@ -104,9 +104,13 @@ public sealed partial class MainWindow
                 notification.Tag = identity.Tag;
                 notification.Group = identity.Group;
             }
+            var quiet = !test && presence?.IsAway == true;
+            notification.SuppressDisplay = quiet;
             AppNotificationManager.Default.Show(notification);
             ShowDelivery(notification.Id == 0 ? "Windows did not accept the notification. Check notification settings." :
-                test ? "Test sent to Windows. This checks Windows notifications only." : $"Last notification received at {DateTime.Now:t}.");
+                test ? "Test sent to Windows. This checks Windows notifications only." :
+                quiet ? $"Last notification received at {DateTime.Now:t} while you were away. It is in Notification Center." :
+                $"Last notification received at {DateTime.Now:t}.");
         }
         catch (Exception ex) { ShowDelivery("Windows notification failed: " + ex.Message); }
     }

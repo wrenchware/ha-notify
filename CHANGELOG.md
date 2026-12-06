@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Notifications that arrive while you're away go to Notification Center without a banner. HA Notify treats you as away when the PC is locked, the screen is off, or there has been no mouse or keyboard input for 5 minutes. Before, Windows held those banners and showed them all at once when you came back.
+
 ## 0.2.2
 
 - Added a **Proxy** option under **Connection settings** to choose between **Use system proxy** and **No proxy** for Home Assistant connections.
