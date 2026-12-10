@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- The tray menu is now a Windows 11 style menu with rounded corners and the open animation, and it follows the Windows theme. It opens above the taskbar, also when the taskbar hides automatically.
+
 ## 0.2.3
 
 - Notifications that arrive while you're away go to Notification Center without a banner. HA Notify treats you as away when the PC is locked, the screen is off, or there has been no mouse or keyboard input for 5 minutes. Before, Windows held those banners and showed them all at once when you came back.

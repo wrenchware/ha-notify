@@ -14,6 +14,7 @@ public sealed partial class MainWindow : Window
     private readonly bool preview;
     private Forms.NotifyIcon? tray;
     private System.Drawing.Icon? trayIcon;
+    private TrayMenu? trayMenu;
     private UserPresence? presence;
     private Settings? saved;
     private CancellationTokenSource? cancellation;
@@ -54,12 +55,11 @@ public sealed partial class MainWindow : Window
         }
 
         trayIcon = new System.Drawing.Icon(Path.Combine(AppContext.BaseDirectory, "Assets", "ha-notify.ico"), 32, 32);
-        tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "HA Notify", Visible = true, ContextMenuStrip = new Forms.ContextMenuStrip() };
-        tray.ContextMenuStrip.Items.Add("Open HA Notify", null, (_, _) => Ui(Restore));
-        tray.ContextMenuStrip.Items.Add("Exit", null, (_, _) => Ui(() => { exiting = true; Close(); }));
+        trayMenu = new TrayMenu(("Open HA Notify", () => Ui(Restore)), ("Exit", () => Ui(() => { exiting = true; Close(); })));
+        tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "HA Notify", Visible = true };
+        tray.MouseUp += (_, e) => { if (e.Button == Forms.MouseButtons.Right) Ui(trayMenu.Show); };
         tray.DoubleClick += (_, _) => Ui(Restore);
         presence = new UserPresence();
-        ApplyTheme();
         try
         {
             AppNotificationManager.Default.NotificationInvoked += OnNotificationInvoked;
@@ -84,6 +84,8 @@ public sealed partial class MainWindow : Window
             cancellation?.Cancel();
             tray?.Dispose();
             trayIcon?.Dispose();
+            // The app quits when its last window closes, so the menu's hidden window has to close too.
+            trayMenu?.Dispose();
             presence?.Dispose();
             AppNotificationManager.Default.NotificationInvoked -= OnNotificationInvoked;
             if (notificationsRegistered) AppNotificationManager.Default.Unregister();
@@ -97,11 +99,6 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
         AppWindow.TitleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
         AppWindow.TitleBar.ButtonForegroundColor = dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
-        if (tray?.ContextMenuStrip is { } menu)
-        {
-            menu.BackColor = dark ? System.Drawing.Color.FromArgb(32, 32, 32) : System.Drawing.SystemColors.Menu;
-            menu.ForeColor = dark ? System.Drawing.Color.White : System.Drawing.Color.Black;
-        }
     }
 
     private void Restore() { AppWindow.Show(); if (AppWindow.Presenter is OverlappedPresenter p) p.Restore(); Activate(); }
